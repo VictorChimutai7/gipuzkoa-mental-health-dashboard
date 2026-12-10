@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Services Atlas - Data Entry Form</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="data-entry.css">
+</head>
+<body>
+    <div class="form-container">
+        <!-- Header -->
+        <header class="form-header">
+            <h1>Mental Health Services Atlas</h1>
+            <p class="subtitle">DESDE Methodology – Multi-step Service & Team Survey</p>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <span class="progress-text" id="progressText">Step 1 of 10</span>
+            </div>
+            <div class="wizard-steps-indicator" id="wizardStepsIndicator">
+                <div class="wizard-step-indicator active" data-step="1">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Survey</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="2">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Organisation</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="3">
+                    <span class="step-number">3</span>
+                    <span class="step-label">Service</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="4">
+                    <span class="step-number">4</span>
+                    <span class="step-label">Teams</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="5">
+                    <span class="step-number">5</span>
+                    <span class="step-label">Population</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="6">
+                    <span class="step-number">6</span>
+                    <span class="step-label">Characteristics</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="7">
+                    <span class="step-number">7</span>
+                    <span class="step-label">Resources</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="8">
+                    <span class="step-number">8</span>
+                    <span class="step-label">Workforce</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="9">
+                    <span class="step-number">9</span>
+                    <span class="step-label">Access</span>
+                </div>
+                <div class="wizard-step-indicator" data-step="10">
+                    <span class="step-number">10</span>
+                    <span class="step-label">Review</span>
+                </div>
+            </div>
+        </header>
+
+        <form id="wizardForm" class="wizard-form">
+            <!-- STEP 1 – Survey Information -->
+            <section class="form-section wizard-step active" data-step="1">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 1 – Survey Information</h2>
+                        <p class="section-description">Tell us who is completing this survey and when.</p>
+                    </div>
+
+                    <div class="form-content">
+                        <!-- DESDE-LTC structural dimensions (from Diego schema) -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="careType">Care type <span class="required">*</span></label>
+                                <select id="careType" name="careType" required>
+                                    <option value="">Select care type</option>
+                                    <option value="Residential">Residential</option>
+                                    <option value="Day Care">Day Care</option>
+                                    <option value="Outpatient">Outpatient</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="severity">Severity <span class="required">*</span></label>
+                                <select id="severity" name="severity" required>
+                                    <option value="">Select severity</option>
+                                    <option value="Acute">Acute</option>
+                                    <option value="Non-Acute">Non-Acute</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="mobility">Mobility <span class="required">*</span></label>
+                                <select id="mobility" name="mobility" required>
+                                    <option value="">Select mobility</option>
+                                    <option value="Mobile &amp; Home">Mobile &amp; Home</option>
+                                    <option value="Non-Mobile">Non-Mobile</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="intensity">Intensity <span class="required">*</span></label>
+                                <select id="intensity" name="intensity" required>
+                                    <option value="">Select intensity</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="serviceTime">Service time <span class="required">*</span></label>
+                                <select id="serviceTime" name="serviceTime" required>
+                                    <option value="">Select service time</option>
+                                    <option value="24 Hours">24 Hours</option>
+                                    <option value="Limited hours">Limited hours</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="careDimension">Care dimension <span class="required">*</span></label>
+                                <select id="careDimension" name="careDimension" required>
+                                    <option value="">Select care type</option>
+                                    <option value="Health related">Health related</option>
+                                    <option value="Education related">Education related</option>
+                                    <option value="Social &amp; Cultural related">Social &amp; Cultural related</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="daysPerWeek">Days per week <span class="required">*</span></label>
+                                <select id="daysPerWeek" name="daysPerWeek" required>
+                                    <option value="">Select frequency</option>
+                                    <option value="3/6 Days week">3/6 Days week</option>
+                                    <option value="7 Days/Week">7 Days/Week</option>
+                                    <option value="7 Days/Week including overnight">7 Days/Week including overnight</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="continuity">Continuity</label>
+                                <select id="continuity" name="continuity">
+                                    <option value="">Select continuity</option>
+                                    <option value="Episodic">Episodic</option>
+                                    <option value="Continuous">Continuous</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="place">Place</label>
+                                <select id="place" name="place">
+                                    <option value="">Select place</option>
+                                    <option value="Hospital">Hospital</option>
+                                    <option value="Non-Hospital">Non-Hospital</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="workStructure">Work structure</label>
+                                <select id="workStructure" name="workStructure">
+                                    <option value="">Select work structure</option>
+                                    <option value="Work">Work</option>
+                                    <option value="Work related care">Work related care</option>
+                                    <option value="Non-work structured care">Non-work structured care</option>
+                                    <option value="Non structured care">Non structured care</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="employment">Employment focus</label>
+                                <select id="employment" name="employment">
+                                    <option value="">Select employment focus</option>
+                                    <option value="Ordinary employment">Ordinary employment</option>
+                                    <option value="Other work">Other work</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="timeUse">Time use</label>
+                                <select id="timeUse" name="timeUse">
+                                    <option value="">Select time use</option>
+                                    <option value="Time limited">Time limited</option>
+                                    <option value="Time indefinite/Indefinite stay">Time indefinite/Indefinite stay</option>
+                                    <option value="Occasional or intermitent">Occasional or intermitent</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="otherDay">Other day care structure</label>
+                                <select id="otherDay" name="otherDay">
+                                    <option value="">Select option</option>
+                                    <option value="Other day care structure">Other day care structure</option>
+                                    <option value="Other day care non-structure">Other day care non-structure</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="physicianCover">Physician cover</label>
+                                <select id="physicianCover" name="physicianCover">
+                                    <option value="">Select physician cover</option>
+                                    <option value="24h Physician cover">24h Physician cover</option>
+                                    <option value="Non-24h Physician cover">Non-24h Physician cover</option>
+                                    <option value="Other Residential Care">Other Residential Care</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="supportLevel">Support level</label>
+                                <select id="supportLevel" name="supportLevel">
+                                    <option value="">Select support level</option>
+                                    <option value="24h Support">24h Support</option>
+                                    <option value="Daily support">Daily support</option>
+                                    <option value="Lower support">Lower support</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="temporality">Temporality</label>
+                                <select id="temporality" name="temporality">
+                                    <option value="">Select temporality</option>
+                                    <option value="Less than 4 weeks">Less than 4 weeks</option>
+                                    <option value="Over 4 weeks">Over 4 weeks</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="timeStays">Time of stays</label>
+                                <select id="timeStays" name="timeStays">
+                                    <option value="">Select stay type</option>
+                                    <option value="short stays">short stays</option>
+                                    <option value="other stays">other stays</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="surveyDate">Date of survey <span class="required">*</span></label>
+                                <input
+                                    type="text"
+                                    id="surveyDate"
+                                    name="surveyDate"
+                                    required
+                                    placeholder="dd/mm/yyyy"
+                                    inputmode="numeric"
+                                    pattern="^\\d{2}/\\d{2}/\\d{4}$"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="respondentName">Respondent name <span class="required">*</span></label>
+                                <input type="text" id="respondentName" name="respondentName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="respondentRole">Respondent role <span class="required">*</span></label>
+                                <select id="respondentRole" name="respondentRole" required>
+                                    <option value="">Select role</option>
+                                    <option value="service-manager">Service manager</option>
+                                    <option value="clinical-director">Clinical director</option>
+                                    <option value="administrator">Administrator</option>
+                                    <option value="research-officer">Research officer</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="respondentEmail">Email <span class="required">*</span></label>
+                                <input type="email" id="respondentEmail" name="respondentEmail" required>
+                            </div>
+                            <div class="form-group">
+                            <label for="respondentPhone">Phone number</label>
+                            <input
+                                type="tel"
+                                id="respondentPhone"
+                                name="respondentPhone"
+                                placeholder="Enter phone number"
+                            >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 2 – Organisation Information -->
+            <section class="form-section wizard-step" data-step="2">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 2 – Organisation Information</h2>
+                        <p class="section-description">Basic details about the organisation responsible for the service.</p>
+                    </div>
+
+                    <div class="form-content">
+                        <div class="form-group">
+                            <label for="organisationName">Organisation Name <span class="required">*</span></label>
+                            <input type="text" id="organisationName" name="organisationName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="organisationType">Organisation Type <span class="required">*</span></label>
+                            <select id="organisationType" name="organisationType" required>
+                                <option value="">Select organisation type</option>
+                                <option value="public-health-service">Public health service</option>
+                                <option value="other-public-agency">Other public agency</option>
+                                <option value="ngo">NGO</option>
+                                <option value="private-provider">Private provider</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-section-subtitle">Organisation Address</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="orgBuildingName">Building Name</label>
+                                <input type="text" id="orgBuildingName" name="orgBuildingName">
+                            </div>
+                            <div class="form-group">
+                                <label for="orgStreet">Street Address <span class="required">*</span></label>
+                                <input type="text" id="orgStreet" name="orgStreet" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="orgTown">Town / Suburb <span class="required">*</span></label>
+                                <input type="text" id="orgTown" name="orgTown" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="orgState">State / Territory <span class="required">*</span></label>
+                                <input type="text" id="orgState" name="orgState" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="orgPostcode">Postcode <span class="required">*</span></label>
+                                <input type="number" id="orgPostcode" name="orgPostcode" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="orgCountry">Country <span class="required">*</span></label>
+                            <select id="orgCountry" name="orgCountry" required>
+                                <option value="Spain" selected>Spain</option>
+                                <option value="Portugal">Portugal</option>
+                                <option value="France">France</option>
+                                <option value="Italy">Italy</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 3 – Service Information (MTC) -->
+            <section class="form-section wizard-step" data-step="3">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 3 – Service Information (MTC)</h2>
+                        <p class="section-description">Describe the main mental health service.</p>
+                    </div>
+
+                    <div class="form-content">
+                        <div class="form-group">
+                            <label for="serviceName">Service Name <span class="required">*</span></label>
+                            <input type="text" id="serviceName" name="serviceName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="serviceDescription">Service Description</label>
+                            <textarea id="serviceDescription" name="serviceDescription" rows="3" placeholder="Brief summary of the service’s purpose and activities"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="primaryServiceType">Primary Service Type <span class="required">*</span></label>
+                            <select id="primaryServiceType" name="primaryServiceType" required>
+                                <option value="">Select primary service type</option>
+                                <option value="community-outpatient">Community outpatient service</option>
+                                <option value="crisis-intervention">Crisis intervention service</option>
+                                <option value="residential-care">Residential care service</option>
+                                <option value="day-care">Day care / day hospital</option>
+                                <option value="outreach-home-support">Outreach / home support</option>
+                                <option value="rehabilitation">Rehabilitation service</option>
+                                <option value="information-coordination">Information / coordination service</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="yearServiceStarted">Year Service Started</label>
+                                <input type="number" id="yearServiceStarted" name="yearServiceStarted" min="1900" max="2100">
+                            </div>
+                            <div class="form-group">
+                                <label>Does this service operate in multiple locations? <span class="required">*</span></label>
+                                <div class="radio-group">
+                                    <label class="checkbox-label">
+                                        <input type="radio" name="serviceMultiLocation" value="yes" required>
+                                        <span>Yes</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="radio" name="serviceMultiLocation" value="no" required>
+                                        <span>No</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 4 – Teams (BSIC) -->
+            <section class="form-section wizard-step" data-step="4">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 4 – Teams (BSIC)</h2>
+                        <p class="section-description">Add one or more teams (Basic Stable Inputs of Care) within this service.</p>
+                    </div>
+
+                    <div id="teamsContainer">
+                        <!-- Teams will be dynamically added here -->
+                    </div>
+
+                    <div class="empty-state" id="noTeamsMessage">
+                        No teams have been added yet. Use the button below to add your first team.
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="addTeamBtn">+ Add Team</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 5 – Target Population -->
+            <section class="form-section wizard-step" data-step="5">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 5 – Target Population</h2>
+                        <p class="section-description">Specify who this service is primarily designed for.</p>
+                    </div>
+
+                    <div class="form-content">
+                        <div class="form-group">
+                            <label>Does this service target a specific mental health condition? <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="targetsSpecificCondition" value="yes" required>
+                                    <span>Yes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="targetsSpecificCondition" value="no" required>
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="specificConditionGroup" style="display: none;">
+                            <label for="specificCondition">Specific mental health condition</label>
+                            <select id="specificCondition" name="specificCondition">
+                                <option value="">Select condition</option>
+                                <option value="schizophrenia-psychosis">Schizophrenia / psychosis</option>
+                                <option value="anxiety-depression">Anxiety / depression</option>
+                                <option value="eating-disorders">Eating disorders</option>
+                                <option value="perinatal">Perinatal mental health</option>
+                                <option value="suicide-prevention">Suicide prevention</option>
+                                <option value="alcohol-drug">Alcohol / drug use</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Special population groups (select all that apply)</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="specialPopulationGroups" value="homeless">
+                                    <span>Homeless population</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="specialPopulationGroups" value="justice">
+                                    <span>Justice system involvement</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="specialPopulationGroups" value="veterans">
+                                    <span>Veterans</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="specialPopulationGroups" value="lgbtiq">
+                                    <span>LGBTIQ+</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="specialPopulationGroups" value="culturally-diverse">
+                                    <span>Culturally diverse populations</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="specialPopulationGroups" value="carers">
+                                    <span>Carers</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="specialPopulationGroups" value="none">
+                                    <span>None</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Age Groups Served (select all that apply)</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ageGroupsServed" value="children">
+                                    <span>Children (0–17)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ageGroupsServed" value="adolescents">
+                                    <span>Adolescents (12–17)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ageGroupsServed" value="young-adults">
+                                    <span>Young adults (16–25)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ageGroupsServed" value="adults">
+                                    <span>Adults (18–65)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ageGroupsServed" value="older-adults">
+                                    <span>Older adults (65+)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ageGroupsServed" value="all-ages">
+                                    <span>All ages</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Does the service separate care by age groups? <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="separateByAge" value="yes" required>
+                                    <span>Yes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="separateByAge" value="no" required>
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 6 – Service Characteristics -->
+            <section class="form-section wizard-step" data-step="6">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 6 – Service Characteristics</h2>
+                        <p class="section-description">Core features of how the service operates.</p>
+                    </div>
+
+                    <div class="form-content">
+                        <div class="form-group">
+                            <label>Does the service provide overnight accommodation? <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="overnightAccommodation" value="yes" required>
+                                    <span>Yes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="overnightAccommodation" value="no" required>
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Is the service hospital-based? <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="hospitalBased" value="yes" required>
+                                    <span>Yes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="hospitalBased" value="no" required>
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="maxLengthOfStay">Maximum typical length of stay</label>
+                            <select id="maxLengthOfStay" name="maxLengthOfStay">
+                                <option value="">Select option</option>
+                                <option value="lt-72h">Less than 72 hours</option>
+                                <option value="72h-4w">72 hours – 4 weeks</option>
+                                <option value="4w-12m">4 weeks – 12 months</option>
+                                <option value="gt-12m">More than 12 months</option>
+                                <option value="no-fixed-stay">No fixed stay</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="levelOfSupport">Level of support provided</label>
+                                <select id="levelOfSupport" name="levelOfSupport">
+                                    <option value="">Select level</option>
+                                    <option value="24h">24-hour support</option>
+                                    <option value="daily">Daily support</option>
+                                    <option value="lt-5-days">Less than 5 days per week</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="staffToUserRatio">Staff to service user ratio</label>
+                                <select id="staffToUserRatio" name="staffToUserRatio">
+                                    <option value="">Select ratio</option>
+                                    <option value="1-1-to-1-3">1:1 – 1:3</option>
+                                    <option value="1-4-to-1-6">1:4 – 1:6</option>
+                                    <option value="gt-1-6">More than 1:6</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Is the service a crisis service? <span class="required">*</span></label>
+                                <div class="radio-group">
+                                    <label class="checkbox-label">
+                                        <input type="radio" name="crisisService" value="yes" required>
+                                        <span>Yes</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="radio" name="crisisService" value="no" required>
+                                        <span>No</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Does the service provide outreach support? <span class="required">*</span></label>
+                                <div class="radio-group">
+                                    <label class="checkbox-label">
+                                        <input type="radio" name="outreachSupport" value="yes" required>
+                                        <span>Yes</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="radio" name="outreachSupport" value="no" required>
+                                        <span>No</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DESDE Code Suggestion Section (Manager Only) -->
+                        <div class="desde-suggestion-section" id="desdeSuggestionSection" style="display: none;">
+                            <div class="section-divider"></div>
+                            <div class="form-group">
+                                <label class="section-subtitle">DESDE Code Classification</label>
+                                <div class="desde-suggestion-card">
+                                    <div class="desde-suggestion-header">
+                                        <div>
+                                            <h4>Suggested DESDE Code</h4>
+                                            <p class="desde-suggestion-reason" id="desdeSuggestionReason">Complete the form above to get a suggestion</p>
+                                        </div>
+                                        <div class="desde-code-display" id="desdeCodeDisplay">
+                                            <span class="desde-code-value" id="desdeCodeValue">-</span>
+                                            <span class="desde-confidence" id="desdeConfidence"></span>
+                                        </div>
+                                    </div>
+                                    <div class="desde-actions">
+                                        <button type="button" class="btn btn-primary" id="acceptDesdeBtn" onclick="acceptSuggestedDesde()" style="display: none;">
+                                            Accept Code
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="editDesdeBtn" onclick="editDesdeCode()">
+                                            Edit Code
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="refreshDesdeBtn" onclick="suggestDesdeCode()">
+                                            Refresh Suggestion
+                                        </button>
+                                    </div>
+                                    <div class="desde-edit-section" id="desdeEditSection" style="display: none;">
+                                        <label for="finalDesdeCode">Final DESDE Code <span class="required">*</span></label>
+                                        <input type="text" id="finalDesdeCode" name="finalDesdeCode" placeholder="Enter DESDE code (e.g., R11, D4, O8)" required>
+                                        <p class="form-hint">Enter the final DESDE classification code for this service</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 7 – Resources -->
+            <section class="form-section wizard-step" data-step="7">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 7 – Resources</h2>
+                        <p class="section-description">Physical capacity and secure environment.</p>
+                    </div>
+
+                    <div class="form-content">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="numberOfBeds">Number of Beds</label>
+                                <input type="number" id="numberOfBeds" name="numberOfBeds" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="numberOfPlaces">Number of Service Places</label>
+                                <input type="number" id="numberOfPlaces" name="numberOfPlaces" min="0">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Secure Environment</label>
+                            <div class="radio-group">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="secureEnvironment" value="yes">
+                                    <span>Yes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="secureEnvironment" value="no">
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 8 – Workforce -->
+            <section class="form-section wizard-step" data-step="8">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 8 – Workforce</h2>
+                        <p class="section-description">Record full-time equivalent (FTE) and headcount for each role.</p>
+                    </div>
+
+                    <div class="form-content workforce-grid-2col">
+                        <!-- Each row: role name, FTE, number -->
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Psychiatrists – FTE</label>
+                                <input type="number" name="psychiatristsFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Psychiatrists – number of individuals</label>
+                                <input type="number" name="psychiatristsHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Psychologists – FTE</label>
+                                <input type="number" name="psychologistsFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Psychologists – number of individuals</label>
+                                <input type="number" name="psychologistsHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Registered nurses – FTE</label>
+                                <input type="number" name="registeredNursesFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Registered nurses – number of individuals</label>
+                                <input type="number" name="registeredNursesHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Social workers – FTE</label>
+                                <input type="number" name="socialWorkersFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Social workers – number of individuals</label>
+                                <input type="number" name="socialWorkersHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Occupational therapists – FTE</label>
+                                <input type="number" name="occupationalTherapistsFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Occupational therapists – number of individuals</label>
+                                <input type="number" name="occupationalTherapistsHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Case managers – FTE</label>
+                                <input type="number" name="caseManagersFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Case managers – number of individuals</label>
+                                <input type="number" name="caseManagersHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Counsellors – FTE</label>
+                                <input type="number" name="counsellorsFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Counsellors – number of individuals</label>
+                                <input type="number" name="counsellorsHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Peer workers – FTE</label>
+                                <input type="number" name="peerWorkersFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Peer workers – number of individuals</label>
+                                <input type="number" name="peerWorkersHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Support workers – FTE</label>
+                                <input type="number" name="supportWorkersFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Support workers – number of individuals</label>
+                                <input type="number" name="supportWorkersHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Youth workers – FTE</label>
+                                <input type="number" name="youthWorkersFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Youth workers – number of individuals</label>
+                                <input type="number" name="youthWorkersHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="workforce-role-row">
+                            <div class="form-group">
+                                <label>Volunteers – FTE</label>
+                                <input type="number" name="volunteersFte" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Volunteers – number of individuals</label>
+                                <input type="number" name="volunteersHeadcount" min="0" step="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 9 – Access & Funding -->
+            <section class="form-section wizard-step" data-step="9">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 9 – Access & Funding</h2>
+                        <p class="section-description">How people access the service and how it is funded.</p>
+                    </div>
+
+                    <div class="form-content">
+                        <div class="form-group">
+                            <label for="primaryFundingSource">Primary Funding Source <span class="required">*</span></label>
+                            <select id="primaryFundingSource" name="primaryFundingSource" required>
+                                <option value="">Select funding source</option>
+                                <option value="public-health">Public health funding</option>
+                                <option value="private">Private funding</option>
+                                <option value="insurance">Insurance</option>
+                                <option value="government-program">Government program</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Does the service require referral? <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="referralRequired" value="yes" required>
+                                    <span>Yes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="referralRequired" value="no" required>
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="referralSourcesGroup">
+                            <label>Referral Sources (select all that apply)</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="referralSources" value="gp">
+                                    <span>General practitioner</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="referralSources" value="mental-health-specialist">
+                                    <span>Mental health specialist</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="referralSources" value="hospital">
+                                    <span>Hospital</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="referralSources" value="justice-system">
+                                    <span>Justice system</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="referralSources" value="self-referral">
+                                    <span>Self referral</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="referralSources" value="other">
+                                    <span>Other</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Is there a waiting list? <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="waitingList" value="yes" required>
+                                    <span>Yes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="waitingList" value="no" required>
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="averageWaitTimeGroup">
+                            <label for="averageWaitTime">Average Wait Time</label>
+                            <select id="averageWaitTime" name="averageWaitTime">
+                                <option value="">Select wait time</option>
+                                <option value="lt-1-week">Less than 1 week</option>
+                                <option value="1-4-weeks">1–4 weeks</option>
+                                <option value="1-3-months">1–3 months</option>
+                                <option value="gt-3-months">More than 3 months</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Accessibility features (select all that apply)</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="accessibilityFeatures" value="wheelchair">
+                                    <span>Wheelchair access</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="accessibilityFeatures" value="disabled-parking">
+                                    <span>Disabled parking</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="accessibilityFeatures" value="hearing-loop">
+                                    <span>Hearing loop</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="accessibilityFeatures" value="lift">
+                                    <span>Lift access</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="accessibilityFeatures" value="other">
+                                    <span>Other</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Is telehealth available? <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="telehealthAvailable" value="yes" required>
+                                    <span>Yes</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="telehealthAvailable" value="no" required>
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Languages spoken</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="languageSpanish" name="languagesSpoken" value="spanish">
+                                    <span>Spanish</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="languageBasque" name="languagesSpoken" value="basque">
+                                    <span>Basque</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="languageEnglish" name="languagesSpoken" value="english">
+                                    <span>English</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="languageFrench" name="languagesSpoken" value="french">
+                                    <span>French</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="languageOther" name="languagesSpoken" value="other">
+                                    <span>Other</span>
+                                </label>
+                            </div>
+                        </div>
+                </div>
+            </section>
+
+            <!-- STEP 10 – Qualitative & Review -->
+            <section class="form-section wizard-step" data-step="10">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Step 10 – Qualitative Feedback & Review</h2>
+                        <p class="section-description">Briefly describe key issues and review your responses before submitting.</p>
+                    </div>
+
+                    <div class="form-content">
+                        <div class="form-group">
+                            <label for="systemGaps">System gaps observed</label>
+                            <textarea id="systemGaps" name="systemGaps" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="barriersToCare">Barriers to care</label>
+                            <textarea id="barriersToCare" name="barriersToCare" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="recentSystemChanges">Recent system changes</label>
+                            <textarea id="recentSystemChanges" name="recentSystemChanges" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="additionalComments">Additional comments</label>
+                            <textarea id="additionalComments" name="additionalComments" rows="3"></textarea>
+                        </div>
+
+                        <!-- DESDE Code Review Section (Manager Only) -->
+                        <div class="desde-suggestion-section" id="desdeReviewSection" style="display: none;">
+                            <div class="form-group">
+                                <label class="section-subtitle">DESDE Code Classification</label>
+                                <div class="desde-suggestion-card">
+                                    <div class="desde-suggestion-header">
+                                        <div>
+                                            <h4>Final DESDE Code</h4>
+                                            <p class="desde-suggestion-reason" id="desdeReviewReason">Review and confirm the DESDE code before submission</p>
+                                        </div>
+                                        <div class="desde-code-display">
+                                            <span class="desde-code-value" id="desdeReviewCode">-</span>
+                                        </div>
+                                    </div>
+                                    <div class="desde-actions">
+                                        <button type="button" class="btn btn-secondary" onclick="editDesdeCode()">
+                                            Edit Code
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" onclick="suggestDesdeCode()">
+                                            Get New Suggestion
+                                        </button>
+                                    </div>
+                                    <div class="desde-edit-section" id="desdeReviewEditSection" style="display: none;">
+                                        <label for="finalDesdeCodeReview">Final DESDE Code <span class="required">*</span></label>
+                                        <input type="text" id="finalDesdeCodeReview" name="finalDesdeCodeReview" placeholder="Enter DESDE code (e.g., R11, D4, O8)" required>
+                                        <p class="form-hint">Enter the final DESDE classification code for this service</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="review-panel">
+                            <h3>Quick Review</h3>
+                            <p class="review-hint">This summary helps you quickly check key details before submitting. It is not stored on a server.</p>
+                            <pre id="reviewSummary" class="review-summary"></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Wizard Navigation -->
+            <div class="wizard-nav">
+                <button type="button" class="btn btn-secondary" id="saveDraftBtn">Save Draft</button>
+                <div class="wizard-nav-right">
+                    <button type="button" class="btn btn-secondary" id="prevStepBtn">Previous</button>
+                    <button type="button" class="btn btn-primary" id="nextStepBtn">Next Step</button>
+                    <button type="submit" class="btn btn-primary" id="submitServiceBtn" style="display: none;">Submit Service</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Team Template (hidden) -->
+    <template id="teamTemplate">
+        <div class="team-card collapsed" data-team-id="">
+            <div class="team-header">
+                <div class="team-header-main">
+                    <button type="button" class="team-collapse-toggle" aria-label="Toggle team details">
+                        <span class="chevron"></span>
+                    </button>
+                    <div>
+                        <h3 class="team-title">Team <span class="team-number"></span></h3>
+                        <p class="team-subtitle">Click to expand and edit team details</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-icon btn-remove-team" title="Remove Team">×</button>
+            </div>
+
+            <div class="team-body">
+                <div class="form-content">
+                    <div class="form-group">
+                        <label>Team Name <span class="required">*</span></label>
+                        <input type="text" class="team-input" name="teamName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Team Function <span class="required">*</span></label>
+                        <select class="team-input" name="teamFunction" required>
+                            <option value="">Select team function</option>
+                            <option value="crisis-intervention">Crisis intervention</option>
+                            <option value="community-outreach">Community outreach</option>
+                            <option value="psychological-counselling">Psychological counselling</option>
+                            <option value="psychiatric-inpatient-care">Psychiatric inpatient care</option>
+                            <option value="day-rehabilitation">Day rehabilitation</option>
+                            <option value="case-management">Case management</option>
+                            <option value="supported-employment">Supported employment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Primary Service Activity</label>
+                        <select class="team-input" name="primaryServiceActivity">
+                            <option value="">Select primary activity</option>
+                            <option value="health-clinical">Health / clinical care</option>
+                            <option value="social-support">Social support</option>
+                            <option value="education-training">Education / training</option>
+                            <option value="housing-support">Housing support</option>
+                            <option value="employment-support">Employment support</option>
+                            <option value="justice-legal">Justice / legal support</option>
+                            <option value="community-participation">Community participation</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Does this team operate from multiple locations? <span class="required">*</span></label>
+                        <div class="radio-group">
+                            <label class="checkbox-label">
+                                <input type="radio" name="teamMultiLocation" value="yes" required>
+                                <span>Yes</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="radio" name="teamMultiLocation" value="no" required>
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group team-satellites-group" style="display: none;">
+                        <label>Satellite Locations</label>
+                        <div class="satellite-locations-container">
+                            <!-- Satellite locations will be added here -->
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-small add-satellite-btn">+ Add Satellite Location</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Satellite Location Template -->
+    <template id="satelliteTemplate">
+        <div class="satellite-location-item">
+            <div class="satellite-header">
+                <h4>Satellite Location</h4>
+                <button type="button" class="btn-icon btn-remove-satellite" title="Remove Location">×</button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Building name</label>
+                    <input type="text" class="satellite-input" name="satelliteBuildingName">
+                </div>
+                <div class="form-group">
+                    <label>Street</label>
+                    <input type="text" class="satellite-input" name="satelliteStreet">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Town / Suburb</label>
+                    <input type="text" class="satellite-input" name="satelliteTown">
+                </div>
+                <div class="form-group">
+                    <label>State</label>
+                    <input type="text" class="satellite-input" name="satelliteState">
+                </div>
+                <div class="form-group">
+                    <label>Postcode</label>
+                    <input type="text" class="satellite-input" name="satellitePostcode">
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="data-entry.js"></script>
+</body>
+</html>

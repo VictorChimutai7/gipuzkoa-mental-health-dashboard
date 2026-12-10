@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gipuzkoa Mental Health Services Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content login-content">
+            <h2>Mental Health Services Dashboard</h2>
+            <p class="subtitle">Please choose how you want to continue</p>
+            <div class="login-buttons" id="roleLoginButtons">
+                <button class="login-btn user-btn" onclick="login('manager')">
+                    <span class="icon">S</span>
+                    <span>Sign In</span>
+                </button>
+                <button class="login-btn guest-btn" onclick="loginAsGuest()">
+                    <span class="icon">P</span>
+                    <span>Continue as Public</span>
+                </button>
+            </div>
+            <form id="managerAccessForm" class="manager-access-form" style="display: none;">
+                <label for="managerEmail">Username or Email</label>
+                <input type="text" id="managerEmail" required autocomplete="username" placeholder="admin or admin@example.com" />
+
+                <label for="managerPassword">Password</label>
+                <input type="password" id="managerPassword" required minlength="6" autocomplete="current-password" placeholder="Enter password" />
+
+                <div class="manager-access-actions">
+                    <button type="button" class="login-btn guest-btn" onclick="cancelManagerLogin()">Back</button>
+                    <button type="submit" class="login-btn user-btn">Submit</button>
+                </div>
+            </form>
+            <div id="managerApprovalSplash" class="manager-approval-splash" data-state="loading" style="display: none;">
+                <div class="approval-spinner" aria-hidden="true"></div>
+                <div class="approval-checkmark" aria-hidden="true">✓</div>
+                <h3 id="approvalTitle">Loading...</h3>
+                <p id="approvalMessage">Waiting for admin approval...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application (hidden until login) -->
+    <div id="app" class="app-container" style="display: none;">
+        <!-- Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Mental Health</h3>
+            </div>
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar" id="userAvatar">U</div>
+                <div class="sidebar-user-name" id="userName">User</div>
+                <div class="sidebar-user-role" id="userRole">Viewer</div>
+            </div>
+            <div class="sidebar-stats">
+                <div class="sidebar-stat">
+                    <div class="sidebar-stat-value" id="sidebarServices">0</div>
+                    <div class="sidebar-stat-label">Services</div>
+                </div>
+                <div class="sidebar-stat">
+                    <div class="sidebar-stat-value" id="sidebarBeds">0</div>
+                    <div class="sidebar-stat-label">Beds</div>
+                </div>
+                <div class="sidebar-stat">
+                    <div class="sidebar-stat-value" id="sidebarPlaces">0</div>
+                    <div class="sidebar-stat-label">Places</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">D</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="services">
+                    <span class="nav-icon">S</span>
+                    <span>Services</span>
+                </a>
+                <a href="#" class="nav-item" data-page="analytics">
+                    <span class="nav-icon">A</span>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" class="nav-item" data-page="map">
+                    <span class="nav-icon">M</span>
+                    <span>Map</span>
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <span class="nav-icon">L</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="hamburger-btn" id="hamburgerBtn" title="Toggle Menu">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <div class="header-title">
+                    <h1>Gipuzkoa Mental Health Services Intelligence Dashboard</h1>
+                    <p class="header-subtitle">Mental Health Service Atlas</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <!-- Header action buttons removed per design update -->
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active">
+                <div class="dashboard-container">
+                    <!-- Map Area (Large) -->
+                    <div class="map-container">
+                        <div id="dashboardMap" class="map-view"></div>
+                    </div>
+                    <!-- Dashboard Widgets -->
+                    <div class="dashboard-widgets">
+                        <div class="dashboard-widget">
+                            <h3>Overview</h3>
+                            <div class="widget-stat">
+                                <div class="widget-stat-value" id="widgetTotalServices">0</div>
+                                <div class="widget-stat-label">Total Services</div>
+                            </div>
+                        </div>
+                        <div class="dashboard-widget">
+                            <h3>Capacity</h3>
+                            <div class="progress-ring">
+                                <svg width="120" height="120">
+                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+                                    <circle id="capacityRing" cx="60" cy="60" r="50" fill="none" stroke="#6366f1" stroke-width="8" 
+                                            stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                                </svg>
+                                <div class="progress-ring-text">
+                                    <div class="progress-ring-value" id="capacityPercent">0%</div>
+                                    <div class="progress-ring-label">Utilization</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dashboard-widget">
+                            <h3>Coverage</h3>
+                            <div class="widget-stat">
+                                <div class="widget-stat-value" id="widgetRegions">0</div>
+                                <div class="widget-stat-label">Regions Covered</div>
+                            </div>
+                        </div>
+                        <div class="dashboard-widget">
+                            <h3>Staff</h3>
+                            <div class="widget-stat">
+                                <div class="widget-stat-value" id="widgetStaff">0</div>
+                                <div class="widget-stat-label">Total Staff</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services Page -->
+            <div id="servicesPage" class="page">
+                <div class="services-container">
+                    <div class="page-header">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2>Services Directory</h2>
+                            <button id="addServiceBtn" class="admin-only-btn" onclick="window.location.href='data-entry.html?mode=add'" style="display: none;">
+                                + Add Service
+                            </button>
+                        </div>
+                        <div class="search-filters-bar">
+                            <div class="search-input-wrapper">
+                            <input type="text" id="searchInput" class="search-input" placeholder="Search services...">
+                                <div id="searchSuggestions" class="search-suggestions"></div>
+                            </div>
+                            <div class="filter-dropdowns">
+                                <select id="countryFilter" class="filter-select">
+                                    <option value="">All Countries</option>
+                                </select>
+                                <select id="regionFilter" class="filter-select">
+                                    <option value="">All Regions</option>
+                                </select>
+                                <select id="cityFilter" class="filter-select">
+                                    <option value="">All Cities</option>
+                                </select>
+                                <select id="serviceTypeFilter" class="filter-select">
+                                    <option value="">All Service Types</option>
+                                </select>
+                                <select id="sectorFilter" class="filter-select">
+                                    <option value="">All Sectors</option>
+                                </select>
+                                <select id="capacityFilter" class="filter-select">
+                                    <option value="">All Capacities</option>
+                                    <option value="0-10">0-10</option>
+                                    <option value="11-50">11-50</option>
+                                    <option value="51-100">51-100</option>
+                                    <option value="101-200">101-200</option>
+                                    <option value="201+">201+</option>
+                                </select>
+                                <select id="staffFilter" class="filter-select">
+                                    <option value="">All Staff Counts</option>
+                                    <option value="0-5">0-5</option>
+                                    <option value="6-10">6-10</option>
+                                    <option value="11-20">11-20</option>
+                                    <option value="21-50">21-50</option>
+                                    <option value="51+">51+</option>
+                                </select>
+                                <select id="desdeFilter" class="filter-select">
+                                    <option value="">All DESDE Codes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="servicesTable" class="services-table">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable('country')">Country <span class="sort-icon">⇅</span></th>
+                                    <th onclick="sortTable('region')">Region <span class="sort-icon">⇅</span></th>
+                                    <th onclick="sortTable('city')">City <span class="sort-icon">⇅</span></th>
+                                    <th onclick="sortTable('service_type')">Service Type <span class="sort-icon">⇅</span></th>
+                                    <th onclick="sortTable('sector')">Sector <span class="sort-icon">⇅</span></th>
+                                    <th onclick="sortTable('capacity')">Capacity <span class="sort-icon">⇅</span></th>
+                                    <th onclick="sortTable('staff')">Staff <span class="sort-icon">⇅</span></th>
+                                    <th onclick="sortTable('desde_code')">DESDE Code <span class="sort-icon">⇅</span></th>
+                                    <th onclick="sortTable('service_name')">Service Name <span class="sort-icon">⇅</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="servicesTableBody">
+                                <!-- Services will be loaded here -->
+                            </tbody>
+                            <tfoot id="adminActionsRow" style="display: none;">
+                                <tr>
+                                    <td colspan="9" style="padding: 15px; position: relative; min-height: 60px;">
+                                        <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">
+                                            <button class="admin-action-btn" onclick="editSelectedService()" style="white-space: nowrap;">Edit Selected</button>
+                                            <button class="admin-action-btn delete-btn" onclick="deleteSelectedService()" style="white-space: nowrap;">Delete Selected</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="pagination-container">
+                        <div class="pagination-info" id="paginationInfo">Showing 0-0 of 0 services</div>
+                        <div class="pagination-controls">
+                            <button id="prevPage" class="pagination-btn" onclick="changePage(-1)">Previous</button>
+                            <span id="pageNumbers" class="page-numbers"></span>
+                            <button id="nextPage" class="pagination-btn" onclick="changePage(1)">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div id="analyticsPage" class="page">
+                <section class="analytics-bi-layout">
+                    <div class="analytics-bi-header">
+                        <div>
+                            <h2>Analytics Dashboard</h2>
+                            <p id="analyticsSubtitle">All Services</p>
+                        </div>
+                        <button class="btn-action" onclick="loadAnalytics()" title="Refresh Data">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <polyline points="1 20 1 14 7 14"></polyline>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                            Refresh
+                        </button>
+                    </div>
+
+                    <div class="analytics-context-bar">
+                        <label for="analyticsServiceSelect">Select Service</label>
+                        <select id="analyticsServiceSelect" class="filter-select">
+                            <option value="">All Services</option>
+                        </select>
+                        <button id="analyticsResetBtn" class="btn-action" type="button">Reset to All</button>
+                    </div>
+
+                    <div class="analytics-kpi-row">
+                        <article class="analytics-kpi-card">
+                            <div class="kpi-icon">S</div>
+                            <div class="kpi-meta">
+                                <div class="kpi-number" id="kpiTotalServices">0</div>
+                                <div class="kpi-label">Total Services</div>
+                            </div>
+                        </article>
+                        <article class="analytics-kpi-card">
+                            <div class="kpi-icon">B</div>
+                            <div class="kpi-meta">
+                                <div class="kpi-number" id="kpiBeds">0</div>
+                                <div class="kpi-label">Total Beds</div>
+                            </div>
+                        </article>
+                        <article class="analytics-kpi-card">
+                            <div class="kpi-icon">C</div>
+                            <div class="kpi-meta">
+                                <div class="kpi-number" id="kpiCapacity">0</div>
+                                <div class="kpi-label">Total Capacity</div>
+                            </div>
+                        </article>
+                        <article class="analytics-kpi-card">
+                            <div class="kpi-icon">T</div>
+                            <div class="kpi-meta">
+                                <div class="kpi-number" id="kpiStaff">0</div>
+                                <div class="kpi-label">Total Staff</div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div id="analyticsLoading" class="analytics-loading" style="display:none;">
+                        <div class="spinner"></div>
+                        <span>Loading analytics...</span>
+                    </div>
+
+                    <div class="analytics-chart-grid">
+                        <article class="chart-card">
+                            <header><h3>Services by Region</h3></header>
+                            <div class="chart-wrap"><canvas id="regionChartCanvas"></canvas><div id="regionChartEmpty" class="chart-empty" style="display:none;">No data available</div></div>
+                        </article>
+                        <article class="chart-card">
+                            <header><h3>Services by Sector</h3></header>
+                            <div class="chart-wrap"><canvas id="sectorChartCanvas"></canvas><div id="sectorChartEmpty" class="chart-empty" style="display:none;">No data available</div></div>
+                        </article>
+                        <article class="chart-card">
+                            <header><h3>Age Group Distribution</h3></header>
+                            <div class="chart-wrap"><canvas id="ageChartCanvas"></canvas><div id="ageChartEmpty" class="chart-empty" style="display:none;">No data available</div></div>
+                        </article>
+                        <article class="chart-card">
+                            <header><h3>Staff Distribution</h3></header>
+                            <div class="chart-wrap"><canvas id="staffChartCanvas"></canvas><div id="staffChartEmpty" class="chart-empty" style="display:none;">No data available</div></div>
+                        </article>
+                    </div>
+
+                    <section class="analytics-secondary">
+                        <div class="analytics-table-section">
+                            <div class="analytics-table-header">
+                                <h3>Top Facilities by Capacity</h3>
+                                <p class="analytics-table-subtitle">Click a row to inspect details</p>
+                            </div>
+                            <div class="analytics-table-container">
+                                <table class="services-table" id="analyticsCapacityTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Region</th>
+                                            <th>Capacity</th>
+                                            <th>Beds</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="analyticsCapacityTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+            </div>
+
+            <!-- Map Page (redirects to map.html) -->
+            <div id="mapPage" class="page">
+                <div class="map-page-container">
+                    <p>Redirecting to map page...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Statistics Panel -->
+        <footer class="stats-panel" id="statsPanel">
+            <button class="stats-toggle-btn" id="statsToggleBtn" title="Toggle Stats Panel">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 6l4 4 4-4" id="statsToggleIcon"/>
+                </svg>
+            </button>
+            <div class="stats-content">
+            <div class="stat-item">
+                <div class="stat-value" id="totalServices">0</div>
+                <div class="stat-label">Total Services</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="availableBeds">0</div>
+                <div class="stat-label">Available Beds</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="availablePlaces">0</div>
+                <div class="stat-label">Available Places</div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+        <!-- Service Details Modal -->
+        <div id="serviceModal" class="modal">
+            <div class="modal-content service-modal-content">
+                <span class="close" onclick="closeServiceModal()">&times;</span>
+                <div id="serviceModalContent">
+                    <!-- Service details will be loaded here -->
+                </div>
+                <div id="adminModalActions" style="display: none; margin-top: 20px; text-align: right;">
+                    <button class="admin-action-btn" onclick="editCurrentService()">Edit Service</button>
+                    <button class="admin-action-btn delete-btn" onclick="deleteCurrentService()">Delete Service</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add/Edit Service Modal -->
+        <div id="editServiceModal" class="modal">
+            <div class="modal-content service-modal-content">
+                <span class="close" onclick="closeEditServiceModal()">&times;</span>
+                <h2 id="editModalTitle">Add New Service</h2>
+                <form id="serviceForm" onsubmit="saveService(event)">
+                    <div class="form-group">
+                        <label>Service Name *</label>
+                        <input type="text" id="formServiceName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" id="formAddress">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="formPhone">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="formCity">
+                        </div>
+                        <div class="form-group">
+                            <label>Region</label>
+                            <input type="text" id="formRegion">
+                        </div>
+                        <div class="form-group">
+                            <label>Country</label>
+                            <input type="text" id="formCountry">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sector</label>
+                            <select id="formSector"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Service Type</label>
+                            <input type="text" id="formServiceType">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Age Group</label>
+                            <select id="formAgeGroup"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>DESDE Code</label>
+                            <input type="text" id="formDesdeCode">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Beds</label>
+                            <input type="number" id="formBeds" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Places</label>
+                            <input type="number" id="formPlaces" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Capacity</label>
+                            <input type="number" id="formCapacity" min="0">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" onclick="closeEditServiceModal()">Cancel</button>
+                        <button type="submit" class="save-btn">Save Service</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gipuzkoa Mental Health Services Map</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; background: #f4f7fc; }
+        .map-page-wrapper { height: 100vh; width: 100vw; position: relative; }
+        .map-header { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000; background: rgba(255,255,255,.96); padding: 10px 14px; border-radius: 14px; border: 1px solid #e6eaf2; box-shadow: 0 10px 30px rgba(15,23,42,.12); display: flex; justify-content: space-between; align-items: center; gap: 12px; backdrop-filter: blur(6px); }
+        .map-header h1 { margin: 0; font-size: 20px; color: #1f2937; white-space: nowrap; }
+        .map-subtitle { margin: 2px 0 0; font-size: 13px; color: #6b7280; font-weight: 500; }
+        .map-header-actions { display: flex; gap: 10px; align-items: center; }
+        .map-search { position: relative; min-width: 280px; }
+        #mapSearchInput { width: 100%; border: 1px solid #d7ddeb; border-radius: 10px; padding: 10px 38px 10px 12px; font-size: 14px; outline: none; box-shadow: inset 0 1px 2px rgba(15,23,42,.03); }
+        #mapSearchInput:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
+        .map-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: #6b7280; cursor: pointer; font-size: 18px; line-height: 1; padding: 4px; display: none; }
+        .map-search-results { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: #fff; border: 1px solid #e6eaf2; border-radius: 10px; box-shadow: 0 14px 30px rgba(15,23,42,.14); max-height: 320px; overflow-y: auto; display: none; z-index: 1200; }
+        .search-result-item { padding: 10px 12px; border-bottom: 1px solid #f0f3f9; cursor: pointer; transition: background-color .2s ease; }
+        .search-result-item:last-child { border-bottom: none; }
+        .search-result-item:hover, .search-result-item.active { background: #eff6ff; }
+        .search-result-title { font-size: 14px; font-weight: 600; color: #1f2937; }
+        .search-result-meta { margin-top: 2px; font-size: 12px; color: #6b7280; }
+        .map-header-btn { padding: 9px 12px; background: #2563eb; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease; }
+        .map-header-btn:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 8px 18px rgba(37,99,235,.28); }
+        #fullMap { height: 100vh; width: 100vw; position: relative; }
+        .legend-card { position: absolute; z-index: 980; top: 90px; left: 12px; width: 260px; background: rgba(255,255,255,.96); border: 1px solid #e6eaf2; border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,.12); overflow: hidden; transition: max-height .25s ease; max-height: min(70vh, 560px); backdrop-filter: blur(6px); }
+        .legend-card.collapsed { max-height: 42px; }
+        .legend-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #edf1f7; }
+        .legend-title { margin: 0; font-size: 13px; font-weight: 700; color: #1f2937; }
+        .legend-toggle { border: none; background: #eef2ff; color: #4f46e5; width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700; }
+        .legend-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: calc(min(70vh, 560px) - 48px); }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; }
+        .legend-color { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(15,23,42,.1); flex-shrink: 0; }
+        .legend-item input { accent-color: #2563eb; cursor: pointer; }
+        .service-panel-backdrop { position: fixed; inset: 0; z-index: 1100; background: rgba(15,23,42,.3); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+        .service-panel-backdrop.open { opacity: 1; pointer-events: auto; }
+        .service-panel { position: fixed; top: 72px; right: 12px; bottom: 12px; width: min(360px, calc(100vw - 24px)); background: #fff; border: 1px solid #e6eaf2; border-radius: 14px; z-index: 1200; box-shadow: 0 16px 40px rgba(15,23,42,.25); display: flex; flex-direction: column; transform: translateX(calc(100% + 20px)); transition: transform .28s ease; overflow: hidden; }
+        .service-panel.open { transform: translateX(0); }
+        .service-panel-header { display: flex; justify-content: space-between; align-items: start; padding: 14px; border-bottom: 1px solid #edf1f7; background: linear-gradient(180deg,#f8fbff 0%,#fff 100%); }
+        .service-panel-header h2 { margin: 0; font-size: 18px; line-height: 1.3; color: #111827; }
+        .service-panel-header p { margin: 4px 0 0; color: #6b7280; font-size: 13px; font-weight: 500; }
+        .panel-close-btn { border: none; background: #f1f5f9; color: #1f2937; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 20px; line-height: 1; }
+        .service-panel-body { padding: 14px; overflow-y: auto; display: grid; gap: 10px; }
+        .detail-card { background: #f8fafc; border: 1px solid #e8edf5; border-radius: 12px; padding: 10px 12px; }
+        .detail-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin-bottom: 4px; font-weight: 700; }
+        .detail-value { font-size: 15px; color: #111827; font-weight: 600; word-break: break-word; }
+        .coord-source-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+        .service-marker { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(15,23,42,.28); transform-origin: center; transition: transform .18s ease, box-shadow .18s ease; }
+        .service-marker-container.marker-hover .service-marker { transform: scale(1.2); }
+        .service-marker-container.selected .service-marker { transform: scale(1.3); box-shadow: 0 0 0 4px rgba(37,99,235,.22), 0 8px 20px rgba(15,23,42,.32); }
+        .service-tooltip { background: rgba(17,24,39,.9) !important; color: #fff !important; border: none !important; border-radius: 6px !important; font-size: 12px !important; font-weight: 600 !important; padding: 5px 8px !important; box-shadow: 0 6px 16px rgba(15,23,42,.24) !important; }
+        .csm-tooltip { background: rgba(31,78,121,.9) !important; color: #fff !important; padding: 6px 10px !important; border-radius: 4px !important; font-weight: 600 !important; font-size: 12px !important; border: 1px solid #fff !important; box-shadow: 0 2px 8px rgba(0,0,0,.3) !important; }
+        .no-results { padding: 10px 12px; color: #6b7280; font-size: 13px; }
+        .leaflet-bottom.leaflet-right .leaflet-control-zoom {
+            margin-bottom: 10px;
+            margin-right: 12px;
+            border: 1px solid #dbe3f3;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+        }
+        .leaflet-control-zoom a {
+            background: rgba(255, 255, 255, 0.96);
+            color: #1f2937;
+            border: none !important;
+        }
+        .leaflet-control-zoom a:hover {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        @media (max-width: 768px) {
+            .map-header { top: 8px; left: 8px; right: 8px; padding: 10px; flex-wrap: wrap; }
+            .map-header-actions { width: 100%; gap: 8px; }
+            .map-search { flex: 1; min-width: 0; }
+            .legend-card { top: 148px; left: 8px; width: calc(100vw - 16px); max-width: 300px; max-height: min(58vh, 460px); }
+            .legend-body { max-height: calc(min(58vh, 460px) - 48px); }
+            .service-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: min(58vh, 460px); border-radius: 16px; transform: translateY(calc(100% + 20px)); }
+            .service-panel.open { transform: translateY(0); }
+            .leaflet-bottom.leaflet-right .leaflet-control-zoom {
+                margin-bottom: 8px;
+                margin-right: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="map-page-wrapper">
+        <div class="map-header">
+            <div class="map-header-left">
+                <h1>Gipuzkoa Mental Health Services Map</h1>
+                <p class="map-subtitle" id="mapSubtitle">Interactive service locator</p>
+            </div>
+            <div class="map-header-actions">
+                <div class="map-search">
+                    <input type="text" id="mapSearchInput" placeholder="Search service, city, region or type" />
+                    <button class="map-search-clear" id="mapSearchClear" aria-label="Clear search">&times;</button>
+                    <div class="map-search-results" id="mapSearchResults"></div>
+                </div>
+                <button class="map-header-btn" onclick="window.location.href='index.html'">Back to Dashboard</button>
+                <button class="map-header-btn" onclick="resetMapView()">Reset View</button>
+            </div>
+        </div>
+        <div id="fullMap"></div>
+        <div class="legend-card" id="mapLegend">
+            <div class="legend-head">
+                <h3 class="legend-title">Service Type Filters</h3>
+                <button id="legendToggleBtn" class="legend-toggle" type="button">−</button>
+            </div>
+            <div class="legend-body" id="legendBody"></div>
+        </div>
+    </div>
+
+    <div class="service-panel-backdrop" id="servicePanelBackdrop"></div>
+    <aside class="service-panel" id="servicePanel">
+        <div class="service-panel-header">
+            <div>
+                <h2 id="panelName">Service</h2>
+                <p id="panelLocation">City, Region</p>
+            </div>
+            <button class="panel-close-btn" id="panelCloseBtn" aria-label="Close details panel">&times;</button>
+        </div>
+        <div class="service-panel-body">
+            <div class="detail-card"><div class="detail-label">Service Type</div><div class="detail-value" id="panelServiceType">N/A</div></div>
+            <div class="detail-card"><div class="detail-label">Sector</div><div class="detail-value" id="panelSector">N/A</div></div>
+            <div class="detail-card"><div class="detail-label">Capacity</div><div class="detail-value" id="panelCapacity">0</div></div>
+            <div class="detail-card"><div class="detail-label">Staff Count</div><div class="detail-value" id="panelStaffCount">0</div></div>
+            <div class="detail-card"><div class="detail-label">Address</div><div class="detail-value" id="panelAddress">N/A</div></div>
+            <div class="detail-card"><div class="detail-label">Phone</div><div class="detail-value" id="panelPhone">N/A</div></div>
+            <div class="detail-card"><div class="detail-label">Coordinate Source</div><div class="detail-value"><span class="coord-source-badge" id="panelCoordSource">Unresolved</span></div></div>
+        </div>
+    </aside>
+
+    <script>
+        function resolveApiBase() {
+            if (window.location.protocol === 'file:') {
+                return 'http://localhost:5001';
+            }
+            const host = window.location.hostname || 'localhost';
+            return `http://${host}:5001`;
+        }
+        const API_BASE = resolveApiBase();
+        const DEFAULT_CENTER = [43.25, -2.7];
+        const DEFAULT_ZOOM = 9;
+        const SERVICE_TYPE_COLORS = ['#2563eb', '#16a34a', '#7c3aed', '#0ea5e9', '#f59e0b', '#ef4444', '#14b8a6', '#db2777'];
+        const CITY_COORDINATES = {
+            Donostia: [43.3183, -2.0082],
+            'San Sebastián': [43.3183, -2.0082],
+            Irun: [43.3381, -1.7894],
+            Errenteria: [43.3125, -1.9014],
+            Hernani: [43.2667, -1.9833],
+            Tolosa: [43.1333, -2.0667],
+            Eibar: [43.1833, -2.4667],
+            Zarautz: [43.2833, -2.1667],
+            Hondarribia: [43.3667, -1.8],
+            Pasaia: [43.3167, -1.9167],
+            Azpeitia: [43.1833, -2.2667],
+            Beasain: [43.05, -2.2],
+            Zumarraga: [43.0833, -2.3167],
+            Andoain: [43.2167, -2.0167],
+            'Lasarte-Oria': [43.2667, -2.0167]
+        };
+        let mapInstance;
+        let catchmentPolygonLayer = null;
+        let markerClusterGroup = null;
+        let markerEntries = new Map();
+        let servicesCache = [];
+        let selectedServiceId = null;
+        let activeTypeFilters = new Set();
+        let allServiceTypes = [];
+        let currentSearch = '';
+
+        async function initMap() {
+            try {
+                if (typeof L === 'undefined') {
+                    throw new Error('Leaflet library failed to load');
+                }
+                await loadShapefileCoordinates();
+                mapInstance = L.map('fullMap', { zoomControl: false, scrollWheelZoom: true }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 18
+                }).addTo(mapInstance);
+                L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
+                await loadCatchmentPolygons();
+                setupMarkerCluster();
+                setupInteractions();
+                await loadServicesForMap();
+            } catch (error) {
+                console.error('Error initializing map:', error);
+                const subtitle = document.getElementById('mapSubtitle');
+                if (subtitle) subtitle.textContent = 'Unable to load map. Check browser console or backend.';
+            }
+        }
+
+        function setupMarkerCluster() {
+            markerClusterGroup = L.markerClusterGroup({
+                chunkedLoading: true,
+                showCoverageOnHover: false,
+                maxClusterRadius: 52,
+                zoomToBoundsOnClick: true,
+                spiderfyOnMaxZoom: true,
+                spiderfyDistanceMultiplier: 1.0
+            });
+            mapInstance.addLayer(markerClusterGroup);
+        }
+
+        function resetMapView() {
+            if (!mapInstance) return;
+            mapInstance.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { duration: 0.6 });
+            clearSelection();
+        }
+
+        async function loadCatchmentPolygons() {
+            try {
+                const response = await fetch(`${API_BASE}/catchment_areas`);
+                if (!response.ok) return;
+                const geojsonData = await response.json();
+                if (!geojsonData || !geojsonData.features || geojsonData.features.length === 0) return;
+                if (catchmentPolygonLayer) mapInstance.removeLayer(catchmentPolygonLayer);
+                catchmentPolygonLayer = L.geoJSON(geojsonData, {
+                    style: { color: '#1f4e79', weight: 2, fillColor: '#4f81bd', fillOpacity: 0.35, opacity: 0.9 },
+                    onEachFeature: (feature, layer) => {
+                        if (feature.properties && feature.properties.CSM) {
+                            layer.bindTooltip(feature.properties.CSM, { permanent: false, direction: 'center', className: 'csm-tooltip' });
+                        }
+                    }
+                }).addTo(mapInstance);
+                catchmentPolygonLayer.bringToBack();
+            } catch (error) {
+                console.error('Error loading catchment polygons:', error);
+            }
+        }
+
+        async function loadShapefileCoordinates() {
+            try {
+                const response = await fetch(`${API_BASE}/csm_coordinates.json`);
+                if (!response.ok) return;
+                const csmCoords = await response.json();
+                for (const [key, value] of Object.entries(csmCoords)) {
+                    if (value.lat && value.lng) {
+                        const coords = [value.lat, value.lng];
+                        CITY_COORDINATES[key.toUpperCase()] = coords;
+                        CITY_COORDINATES[key] = coords;
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load shapefile coordinates:', error);
+            }
+        }
+
+        const geocodeCache = {};
+        const MAX_GEOCODE_ATTEMPTS = 60;
+
+        function isValidBounds(lat, lng) {
+            return lat >= 42.8 && lat <= 43.6 && lng >= -2.8 && lng <= -1.5;
+        }
+
+        function hasUsableAddress(address) {
+            const value = (address || '').trim();
+            if (!value) return false;
+            if (value === '0') return false;
+            if (value.toLowerCase() === 'n/a') return false;
+            return /[a-zA-Z]/.test(value);
+        }
+
+        function getBackendCoordinates(service) {
+            if (service.latitude == null || service.longitude == null) return null;
+            const lat = parseFloat(service.latitude);
+            const lng = parseFloat(service.longitude);
+            if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+            if (isValidBounds(lat, lng)) return [lat, lng];
+            // Gracefully handle feeds where lat/lng arrive swapped.
+            if (isValidBounds(lng, lat)) return [lng, lat];
+            return null;
+        }
+
+        function getCityFallbackCoordinates(service) {
+            const city = (service.city || '').trim();
+            if (!city) return null;
+            if (CITY_COORDINATES[city]) return CITY_COORDINATES[city];
+            if (CITY_COORDINATES[city.toUpperCase()]) return CITY_COORDINATES[city.toUpperCase()];
+            for (const [key, coords] of Object.entries(CITY_COORDINATES)) {
+                if (key.toUpperCase().includes(city.toUpperCase()) || city.toUpperCase().includes(key.toUpperCase().replace('CSM ', ''))) return coords;
+            }
+            const parts = city.split(/[\/,]/).map(s => s.trim());
+            for (const part of parts) {
+                if (CITY_COORDINATES[part]) return CITY_COORDINATES[part];
+                if (CITY_COORDINATES[part.toUpperCase()]) return CITY_COORDINATES[part.toUpperCase()];
+            }
+            return null;
+        }
+
+        function applyFinalCoordinates(service) {
+            if (service._geocodedCoords) {
+                service._coords = service._geocodedCoords;
+                service._coordSource = 'address_geocode';
+                return;
+            }
+            if (service._backendCoords) {
+                service._coords = service._backendCoords;
+                service._coordSource = service.coordinate_source || 'geometry';
+                return;
+            }
+            if (service._cityCoords) {
+                service._coords = service._cityCoords;
+                service._coordSource = 'city_lookup';
+                return;
+            }
+            service._coords = null;
+            service._coordSource = 'none';
+        }
+
+        async function geocodeAddress(address, city, region, country) {
+            const queryParts = [
+                address || '',
+                city || '',
+                region || '',
+                country || ''
+            ].map((part) => String(part).trim()).filter(Boolean);
+            const query = queryParts.join(', ');
+            if (!query) return null;
+            if (geocodeCache[query]) return geocodeCache[query];
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 4500);
+                const resp = await fetch(url, {
+                    headers: { 'Accept': 'application/json' },
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                if (!resp.ok) return null;
+                const results = await resp.json();
+                if (results.length > 0) {
+                    const lat = parseFloat(results[0].lat);
+                    const lng = parseFloat(results[0].lon);
+                    if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+                        const coords = [lat, lng];
+                        geocodeCache[query] = coords;
+                        return coords;
+                    }
+                }
+            } catch (e) {
+                console.warn('Geocode failed for', query, e);
+            }
+            return null;
+        }
+
+        async function geocodeMissingServices(services) {
+            const backendCoordCounts = {};
+            services.forEach((service) => {
+                if (!service._backendCoords) return;
+                const key = `${service._backendCoords[0].toFixed(6)},${service._backendCoords[1].toFixed(6)}`;
+                backendCoordCounts[key] = (backendCoordCounts[key] || 0) + 1;
+            });
+
+            const needsGeocode = services.filter((service) => {
+                if (!hasUsableAddress(service.address)) return false;
+                if (!service._backendCoords) return true;
+                const key = `${service._backendCoords[0].toFixed(6)},${service._backendCoords[1].toFixed(6)}`;
+                const duplicateCount = backendCoordCounts[key] || 1;
+                service._backendDuplicateCount = duplicateCount;
+                return duplicateCount > 1;
+            }).sort((a, b) => (b._backendDuplicateCount || 0) - (a._backendDuplicateCount || 0));
+
+            const limitedCandidates = needsGeocode.slice(0, MAX_GEOCODE_ATTEMPTS);
+            if (needsGeocode.length > MAX_GEOCODE_ATTEMPTS) {
+                console.log(`Geocoding capped to ${MAX_GEOCODE_ATTEMPTS}/${needsGeocode.length} candidates this session`);
+            }
+
+            const candidates = limitedCandidates;
+            if (needsGeocode.length === 0) return;
+            console.log(`Geocoding ${candidates.length} services by address...`);
+            const BATCH_SIZE = 3;
+            const DELAY_MS = 1100;
+            for (let i = 0; i < candidates.length; i += BATCH_SIZE) {
+                const batch = candidates.slice(i, i + BATCH_SIZE);
+                await Promise.all(batch.map(async (s) => {
+                    const coords = await geocodeAddress(
+                        s.address,
+                        s.city || '',
+                        s.region || '',
+                        s.country || ''
+                    );
+                    if (coords) {
+                        s._geocodedCoords = coords;
+                    }
+                }));
+                if (i + BATCH_SIZE < candidates.length) {
+                    await new Promise(r => setTimeout(r, DELAY_MS));
+                }
+            }
+            const found = candidates.filter(s => s._geocodedCoords).length;
+            console.log(`Address geocoding resolved ${found}/${candidates.length} services`);
+        }
+
+        async function loadServicesForMap() {
+            try {
+                const response = await fetch(`${API_BASE}/services`);
+                if (!response.ok) throw new Error('Failed to fetch services');
+                const services = await response.json();
+                if (!Array.isArray(services)) throw new Error('Unexpected services response');
+
+                const allMapped = services.map(service => ({
+                    ...service,
+                    _id: service.id || service.id_bsic || service.id_mtc,
+                    _coords: null,
+                    _typeKey: getServiceType(service),
+                    _backendCoords: getBackendCoordinates(service),
+                    _cityCoords: getCityFallbackCoordinates(service),
+                    _geocodedCoords: null,
+                    _coordSource: 'none'
+                }));
+
+                const types = Array.from(new Set(allMapped.filter(s => s._id).map(s => s._typeKey))).sort((a, b) => a.localeCompare(b));
+                allServiceTypes = types;
+                activeTypeFilters = new Set(types);
+                renderLegend(types);
+
+                allMapped.forEach(applyFinalCoordinates);
+                servicesCache = allMapped.filter(s => s._id && s._coords);
+                renderVisibleMarkers();
+                renderSearchResults();
+
+                const initialUnresolved = allMapped.filter(s => s._id && !s._coords).length;
+                document.getElementById('mapSubtitle').textContent =
+                    `${servicesCache.length} services mapped` +
+                    (initialUnresolved > 0 ? ` · improving ${initialUnresolved} unresolved locations...` : '');
+
+                // Do not block map rendering while geocoding.
+                geocodeMissingServices(allMapped)
+                    .then(() => {
+                        allMapped.forEach(applyFinalCoordinates);
+                        servicesCache = allMapped.filter(s => s._id && s._coords);
+                        const geocodedCount = servicesCache.filter(s => s._coordSource === 'address_geocode').length;
+                        const backendCount = servicesCache.filter(s => s._coordSource !== 'address_geocode' && s._backendCoords).length;
+                        const cityCount = servicesCache.filter(s => s._coordSource === 'city_lookup').length;
+                        const unresolvedCount = allMapped.filter(s => s._id && !s._coords).length;
+                        renderVisibleMarkers();
+                        renderSearchResults();
+                        document.getElementById('mapSubtitle').textContent =
+                            `${servicesCache.length} services mapped (address: ${geocodedCount}, geometry: ${backendCount}, city: ${cityCount})` +
+                            (unresolvedCount > 0 ? ` · ${unresolvedCount} unresolved` : '');
+                    })
+                    .catch((error) => {
+                        console.warn('Background geocoding failed:', error);
+                    });
+            } catch (error) {
+                console.error('Error loading services:', error);
+            }
+        }
+
+        function setupInteractions() {
+            const searchInput = document.getElementById('mapSearchInput');
+            const searchClear = document.getElementById('mapSearchClear');
+            const searchResults = document.getElementById('mapSearchResults');
+            const legendToggle = document.getElementById('legendToggleBtn');
+            const legendCard = document.getElementById('mapLegend');
+
+            searchInput?.addEventListener('input', (event) => {
+                currentSearch = event.target.value.trim().toLowerCase();
+                if (searchClear) searchClear.style.display = currentSearch ? 'block' : 'none';
+                renderVisibleMarkers();
+                renderSearchResults();
+            });
+
+            if (searchClear && searchInput) {
+                searchClear.addEventListener('click', () => {
+                    searchInput.value = '';
+                    currentSearch = '';
+                    searchClear.style.display = 'none';
+                    renderVisibleMarkers();
+                    renderSearchResults();
+                });
+            }
+
+            searchResults?.addEventListener('click', (event) => {
+                const row = event.target.closest('.search-result-item');
+                if (!row) return;
+                const serviceId = row.getAttribute('data-service-id');
+                const service = servicesCache.find(item => String(item._id) === String(serviceId));
+                if (!service) return;
+                selectService(service);
+                searchResults.style.display = 'none';
+            });
+
+            if (legendToggle && legendCard) {
+                legendToggle.addEventListener('click', () => {
+                    legendCard.classList.toggle('collapsed');
+                    legendToggle.textContent = legendCard.classList.contains('collapsed') ? '+' : '−';
+                });
+            }
+
+            document.getElementById('panelCloseBtn')?.addEventListener('click', closeServicePanel);
+            document.getElementById('servicePanelBackdrop')?.addEventListener('click', closeServicePanel);
+        }
+
+        function getServiceType(service) {
+            return (service.service_type || service.type || 'Other').trim() || 'Other';
+        }
+
+        function getTypeColor(type) {
+            const index = Math.max(0, allServiceTypes.indexOf(type));
+            return SERVICE_TYPE_COLORS[index % SERVICE_TYPE_COLORS.length];
+        }
+
+        function createServiceIcon(type, selected = false) {
+            const color = getTypeColor(type);
+            return L.divIcon({
+                className: `service-marker-container${selected ? ' selected' : ''}`,
+                html: `<div class="service-marker" style="background:${color};"></div>`,
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            });
+        }
+
+        function getFilteredServices() {
+            return servicesCache.filter(service => {
+                if (!activeTypeFilters.has(service._typeKey)) return false;
+                if (!currentSearch) return true;
+                const text = [service.service_name || service.name || '', service.city || '', service.region || '', service.service_type || '', service.sector || '', service.address || ''].join(' ').toLowerCase();
+                return text.includes(currentSearch);
+            });
+        }
+
+        function renderVisibleMarkers() {
+            if (!markerClusterGroup) return;
+            markerClusterGroup.clearLayers();
+            markerEntries.clear();
+            const filteredServices = getFilteredServices();
+            filteredServices.forEach(service => {
+                const marker = L.marker(service._coords, {
+                    icon: createServiceIcon(service._typeKey, String(service._id) === String(selectedServiceId))
+                });
+                const tooltipLines = [escapeHtml(service.service_name || service.name || 'Service')];
+                if (service.address) tooltipLines.push(`<small>${escapeHtml(service.address)}</small>`);
+                marker.bindTooltip(tooltipLines.join('<br>'), { direction: 'top', className: 'service-tooltip' });
+                marker.on('click', () => selectService(service));
+                marker.on('mouseover', () => marker.getElement()?.classList.add('marker-hover'));
+                marker.on('mouseout', () => marker.getElement()?.classList.remove('marker-hover'));
+                markerClusterGroup.addLayer(marker);
+                markerEntries.set(String(service._id), { service, marker });
+            });
+            const subtitle = document.getElementById('mapSubtitle');
+            if (subtitle) subtitle.textContent = `${filteredServices.length} services visible`;
+            if (selectedServiceId && !markerEntries.has(String(selectedServiceId))) clearSelection();
+        }
+
+        function renderLegend(types) {
+            const legendBody = document.getElementById('legendBody');
+            if (!legendBody) return;
+            legendBody.innerHTML = types.map(type => `
+                <label class="legend-item">
+                    <input type="checkbox" class="legend-filter-checkbox" data-type="${encodeURIComponent(type)}" checked />
+                    <span class="legend-color" style="background:${getTypeColor(type)};"></span>
+                    <span>${escapeHtml(type)}</span>
+                </label>
+            `).join('');
+            legendBody.querySelectorAll('.legend-filter-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', (event) => {
+                    const encodedType = event.target.getAttribute('data-type') || '';
+                    const type = decodeURIComponent(encodedType);
+                    if (event.target.checked) activeTypeFilters.add(type);
+                    else activeTypeFilters.delete(type);
+                    renderVisibleMarkers();
+                    renderSearchResults();
+                });
+            });
+        }
+
+        function renderSearchResults() {
+            const resultsEl = document.getElementById('mapSearchResults');
+            if (!resultsEl) return;
+            const filteredServices = getFilteredServices();
+            if (!currentSearch) {
+                resultsEl.style.display = 'none';
+                resultsEl.innerHTML = '';
+                return;
+            }
+            const rows = filteredServices.slice(0, 20);
+            if (!rows.length) {
+                resultsEl.innerHTML = '<div class="no-results">No matching services</div>';
+                resultsEl.style.display = 'block';
+                return;
+            }
+            resultsEl.innerHTML = rows.map(service => {
+                const name = escapeHtml(service.service_name || service.name || 'Service');
+                const meta = [service.city || 'N/A', service.region || 'N/A', service._typeKey].join(' · ');
+                return `
+                    <div class="search-result-item${String(service._id) === String(selectedServiceId) ? ' active' : ''}" data-service-id="${service._id}">
+                        <div class="search-result-title">${name}</div>
+                        <div class="search-result-meta">${escapeHtml(meta)}</div>
+                    </div>
+                `;
+            }).join('');
+            resultsEl.style.display = 'block';
+        }
+
+        function selectService(service) {
+            selectedServiceId = service._id;
+            renderVisibleMarkers();
+            renderSearchResults();
+            openServicePanel(service);
+            mapInstance.flyTo(service._coords, Math.max(mapInstance.getZoom(), 14), { duration: 0.6 });
+        }
+
+        function openServicePanel(service) {
+            const panel = document.getElementById('servicePanel');
+            const backdrop = document.getElementById('servicePanelBackdrop');
+            if (!panel || !backdrop) return;
+            document.getElementById('panelName').textContent = service.service_name || service.name || 'Service';
+            document.getElementById('panelLocation').textContent = `${service.city || 'N/A'}, ${service.region || 'N/A'}`;
+            document.getElementById('panelServiceType').textContent = service.service_type || 'N/A';
+            document.getElementById('panelSector').textContent = service.sector || 'N/A';
+            document.getElementById('panelCapacity').textContent = formatNumber(service.capacity || 0);
+            document.getElementById('panelStaffCount').textContent = formatNumber(getStaffCount(service));
+            document.getElementById('panelAddress').textContent = service.address || 'N/A';
+            document.getElementById('panelPhone').textContent = service.phone || service.telephone || 'N/A';
+            document.getElementById('panelCoordSource').textContent = formatCoordinateSource(service._coordSource || service.coordinate_source || 'none');
+            panel.classList.add('open');
+            backdrop.classList.add('open');
+        }
+
+        function closeServicePanel() {
+            document.getElementById('servicePanel')?.classList.remove('open');
+            document.getElementById('servicePanelBackdrop')?.classList.remove('open');
+        }
+
+        function clearSelection() {
+            selectedServiceId = null;
+            renderVisibleMarkers();
+            renderSearchResults();
+            closeServicePanel();
+        }
+
+        function getStaffCount(service) {
+            const fromFlat = parseFloat(service.staff_count);
+            if (!Number.isNaN(fromFlat) && fromFlat > 0) return fromFlat;
+            if (service.staff && typeof service.staff === 'object') {
+                return Object.values(service.staff).reduce((sum, val) => sum + (parseFloat(val) || 0), 0);
+            }
+            return parseFloat(service.staff) || 0;
+        }
+
+        function formatNumber(value) {
+            const numeric = parseFloat(value);
+            if (Number.isNaN(numeric)) return '0';
+            return Math.round(numeric).toLocaleString('en-US');
+        }
+
+        function formatCoordinateSource(source) {
+            const key = String(source || '').toLowerCase();
+            if (key === 'address_geocode' || key.includes('address')) return 'Address Geocoded';
+            if (key === 'geometry' || key === 'geometry_representative_point') return 'Geometry';
+            if (key === 'city_lookup' || key === 'city_fuzzy') return 'City Fallback';
+            return 'Unresolved';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        window.resetMapView = resetMapView;
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initMap);
+        } else {
+            initMap();
+        }
+    </script>
+</body>
+</html>
+
